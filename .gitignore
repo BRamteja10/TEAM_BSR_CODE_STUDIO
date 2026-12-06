@@ -16,3 +16,7 @@ build/
 # System
 .DS_Store
 Thumbs.db
+# Local database and test cache
+tasks.db
+*.db
+.pytest_cache/

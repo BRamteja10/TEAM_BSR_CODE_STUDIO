@@ -1,0 +1,15 @@
+{
+    "project": "TEAM_BSR CODE STUDIO",
+    "task": {
+        "title": "Handle Division by Zero",
+        "difficulty": "Medium"
+    },
+    "reference_solution": {
+        "language": "Python",
+        "code": "def divide(a, b):\n    if b == 0:\n        raise ValueError('Cannot divide by zero')\n    return a / b"
+    },
+    "test_cases": {
+        "total": 3,
+        "passed": 3
+    }
+}

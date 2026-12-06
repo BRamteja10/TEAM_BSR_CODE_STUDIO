@@ -40,69 +40,81 @@ def generate_tasks(repository_analysis):
 
 
 
-def detect_code_problems(file_path: str):
+
+def detect_code_problems(folder_path: str):
 
     import ast
     from pathlib import Path
 
-    path = Path(file_path)
+    root = Path(folder_path)
 
-    if not path.exists() or not path.is_file():
-        raise ValueError("Invalid file path")
-
-    if path.suffix.lower() != ".py":
-        raise ValueError("Only Python files are supported")
-
-    try:
-        source_code = path.read_text(encoding="utf-8")
-        tree = ast.parse(source_code)
-
-    except (SyntaxError, UnicodeDecodeError) as error:
-        raise ValueError(f"Could not analyze file: {error}")
+    if not root.exists() or not root.is_dir():
+        raise ValueError("Invalid repository folder")
 
     problems = []
 
-    for node in ast.walk(tree):
+    ignored_dirs = {
+        ".git",
+        ".venv",
+        "venv",
+        "__pycache__",
+        "node_modules",
+        "dist",
+        "build"
+    }
 
-        if isinstance(node, ast.BinOp):
+    for current_root in root.rglob("*.py"):
 
-            if isinstance(node.op, (ast.Div, ast.FloorDiv)):
+        if any(part in ignored_dirs for part in current_root.parts):
+            continue
 
-                # Ignore Path joining operations
-                if (
-                    isinstance(node.left, ast.Call)
-                    and isinstance(node.left.func, ast.Name)
-                    and node.left.func.id == "Path"
-                ):
-                    continue
+        try:
+            source_code = current_root.read_text(encoding="utf-8")
+            tree = ast.parse(source_code)
+
+        except (SyntaxError, UnicodeDecodeError, OSError):
+            continue
+
+        for node in ast.walk(tree):
+
+            if isinstance(node, ast.BinOp):
+
+                if isinstance(node.op, (ast.Div, ast.FloorDiv)):
+
+                    if (
+                        isinstance(node.left, ast.Call)
+                        and isinstance(node.left.func, ast.Name)
+                        and node.left.func.id == "Path"
+                    ):
+                        continue
+
+                    problems.append({
+                        "file": str(current_root.relative_to(root)),
+                        "type": "Potential Division Risk",
+                        "line": node.lineno,
+                        "description": "Check whether the denominator can be zero"
+                    })
+
+        for line_number, line in enumerate(
+            source_code.splitlines(), start=1
+        ):
+
+            if line.strip().upper().startswith("# TODO"):
 
                 problems.append({
-                    "type": "Potential Division Risk",
-                    "line": node.lineno,
-                    "description": (
-                        "Check whether the denominator "
-                        "can be zero"
-                    )
+                    "file": str(current_root.relative_to(root)),
+                    "type": "Unfinished Work",
+                    "line": line_number,
+                    "description": "TODO comment found"
                 })
 
-    for line_number, line in enumerate(
-        source_code.splitlines(), start=1
-    ):
-       
-
-        if line.strip().upper().startswith("# TODO"):
-
-            problems.append({
-                "type": "Unfinished Work",
-                "line": line_number,
-                "description": "TODO comment found"
-            })
-
     return {
-        "file": path.name,
+        "repository": root.name,
         "total_problems": len(problems),
         "problems": problems
     }
+
+    
 
 def generate_problem_tasks(problem_result):
 
@@ -122,7 +134,7 @@ def generate_problem_tasks(problem_result):
                     "Inspect the division operation and "
                     "add validation to prevent division by zero."
                 ),
-                "target_file": problem_result["file"],
+              "target_file": problem["file"],
                 "target_line": line_number,
                 "difficulty": "Medium",
                 "task_type": "Bug Fix",
@@ -140,7 +152,7 @@ def generate_problem_tasks(problem_result):
             task = {
                 "title": "Complete Unfinished Code",
                 "description": description,
-                "target_file": problem_result["file"],
+               "target_file": problem["file"],
                 "target_line": line_number,
                 "difficulty": "Easy",
                 "task_type": "Code Improvement",
