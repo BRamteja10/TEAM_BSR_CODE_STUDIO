@@ -116,6 +116,7 @@ def detect_code_problems(folder_path: str):
 
     
 
+
 def generate_problem_tasks(problem_result):
 
     tasks = []
@@ -134,7 +135,7 @@ def generate_problem_tasks(problem_result):
                     "Inspect the division operation and "
                     "add validation to prevent division by zero."
                 ),
-              "target_file": problem["file"],
+                "target_file": problem["file"],
                 "target_line": line_number,
                 "difficulty": "Medium",
                 "task_type": "Bug Fix",
@@ -152,7 +153,7 @@ def generate_problem_tasks(problem_result):
             task = {
                 "title": "Complete Unfinished Code",
                 "description": description,
-               "target_file": problem["file"],
+                "target_file": problem["file"],
                 "target_line": line_number,
                 "difficulty": "Easy",
                 "task_type": "Code Improvement",
@@ -173,4 +174,3 @@ def generate_problem_tasks(problem_result):
         "total_tasks": len(tasks),
         "tasks": tasks
     }
-# TODO: Add input validation

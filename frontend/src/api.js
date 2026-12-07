@@ -58,3 +58,44 @@ export async function generateProblemTasks(folderPath) {
 
   return data;
 }
+
+export async function generateReferenceSolution(problem) {
+  const response = await fetch(`${API_BASE_URL}/generate-solution`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      problem: problem
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Reference solution generation failed");
+  }
+
+  return data;
+}
+
+export async function generateTestCases(problem) {
+  const response = await fetch(`${API_BASE_URL}/generate-test-cases`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      problem: problem
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Test case generation failed");
+  }
+
+  return data;
+}
+

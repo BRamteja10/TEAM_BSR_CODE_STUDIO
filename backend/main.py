@@ -34,13 +34,21 @@ app = FastAPI(
 )
 
 
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5176"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
 
 
 @app.on_event("startup")
@@ -200,14 +208,12 @@ class TestCaseRequest(BaseModel):
     problem: dict
 
 
+
 @app.post("/generate-test-cases")
 def create_test_cases(request: TestCaseRequest):
     result = generate_test_cases(request.problem)
+    return result
 
-    return {
-        "success": result["success"],
-        "test_generation": result
-    }
 
 
 @app.post("/validate-tests")
