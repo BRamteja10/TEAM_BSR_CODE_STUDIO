@@ -98,4 +98,23 @@ export async function generateTestCases(problem) {
 
   return data;
 }
+export async function validateTests() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/validate-tests`, {
+      method: "POST"
+    });
 
+    if (!response.ok) {
+      throw new Error("Test validation failed");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Validation API Error:", error);
+    return {
+      success: false,
+      message: error.message
+    };
+  }
+}

@@ -6,7 +6,8 @@ import {
   scanRepository,
   generateProblemTasks,
   generateReferenceSolution,
-  generateTestCases
+  generateTestCases,
+  validateTests
 } from './api'
 
 import {
@@ -81,6 +82,9 @@ function App() {
 const [testError, setTestError] = useState('')
 const [generatingTests, setGeneratingTests] = useState(false)
 
+const [validationResult, setValidationResult] = useState(null)
+const [validationError, setValidationError] = useState('')
+const [validating, setValidating] = useState(false)
   async function handleScan() {
     if (!folderPath.trim()) {
       setScanError('Please enter a repository folder path.')
@@ -202,6 +206,28 @@ const [generatingTests, setGeneratingTests] = useState(false)
       setSolutionError('Unable to copy solution.')
     }
   }
+
+
+const handleValidateTests = async () => {
+  try {
+    setValidating(true)
+    setValidationError('')
+    setValidationResult(null)
+
+    const result = await validateTests()
+
+    if (result.success) {
+      setValidationResult(result.validation)
+    } else {
+      setValidationError(result.message || 'Validation failed.')
+    }
+
+  } catch (error) {
+    setValidationError(error.message)
+  } finally {
+    setValidating(false)
+  }
+}
 
 const handleGenerateTests = async () => {
   if (!selectedTask) {
@@ -489,6 +515,12 @@ const handleGenerateTests = async () => {
           >
             {generatingTests ? 'Generating Tests...' : 'Generate Test Cases'}
           </button>
+          <button
+  onClick={handleValidateTests}
+  disabled={validating}
+>
+  {validating ? 'Validating...' : 'Run Validation'}
+</button>
 
           {testError && <p>{testError}</p>}
 
@@ -507,6 +539,26 @@ const handleGenerateTests = async () => {
               ))}
             </div>
           )}
+                    {validationError && <p>{validationError}</p>}
+
+          {validationResult && (
+            <div className="task-results">
+              <h3>Validation Results</h3>
+              <p>Total Tests: {validationResult.total_tests}</p>
+              <p>Passed: {validationResult.passed}</p>
+              <p>Failed: {validationResult.failed}</p>
+
+              {validationResult.results.map((test, index) => (
+                <div className="task-card" key={index}>
+                  <h4>{test.test_name}</h4>
+                  <p>Expected: {test.expected}</p>
+                  <p>Actual: {test.actual}</p>
+                  <p>Status: <strong>{test.status}</strong></p>
+                </div>
+              ))}
+            </div>
+          )}
+          
         </section>
 
 
