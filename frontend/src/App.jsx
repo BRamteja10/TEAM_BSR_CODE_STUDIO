@@ -1,5 +1,8 @@
 
 import { useEffect, useState } from 'react'
+import TaskReview from './TaskReview'
+import TaskExport from './TaskExport'
+import SavedTasks from './SavedTasks'
 
 import {
   checkBackend,
@@ -443,6 +446,32 @@ const handleGenerateTests = async () => {
             </div>
           )}
         </section>
+        {/* Task Review Section */}
+<TaskReview
+  tasks={
+    generatedTasks?.task_generation?.tasks ??
+    generatedTasks?.tasks ??
+    []
+  }
+/>
+{/* Task Export Section */}
+<TaskExport
+  tasks={
+    generatedTasks?.task_generation?.tasks ??
+    generatedTasks?.tasks ??
+    []
+  }
+  solution={referenceSolution}
+  testCases={testCases}
+/>
+{/* Save & View Tasks Section */}
+<SavedTasks
+  tasks={
+    generatedTasks?.task_generation?.tasks ??
+    generatedTasks?.tasks ??
+    []
+  }
+/>
 
         {/* Reference Solution Section */}
         <section className="scanner">

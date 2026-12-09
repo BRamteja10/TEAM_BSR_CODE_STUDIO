@@ -118,3 +118,87 @@ export async function validateTests() {
     };
   }
 }
+
+export async function saveTask(task) {
+  const response = await fetch(`${API_BASE_URL}/save-task`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ task })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Unable to save task");
+  }
+
+  return data;
+}
+
+export async function updateTaskReview(taskId, reviewStatus) {
+  const response = await fetch(`${API_BASE_URL}/tasks/review`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      task_id: taskId,
+      review_status: reviewStatus
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Unable to update review status");
+  }
+
+  return data;
+}
+export async function exportTask(task, solution, testCases) {
+  const response = await fetch(`${API_BASE_URL}/export-task`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      task,
+      solution,
+      test_cases: testCases
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Unable to export task package");
+  }
+
+  return data;
+}
+
+export async function getSavedTasks() {
+  const response = await fetch(`${API_BASE_URL}/tasks`);
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Unable to fetch saved tasks");
+  }
+
+  return data;
+}
+
+export async function getTaskDetails(taskId) {
+  const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`);
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Unable to fetch task details");
+  }
+
+  return data;
+}
